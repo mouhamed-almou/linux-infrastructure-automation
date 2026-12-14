@@ -2,11 +2,18 @@
 
 from math import isfinite
 from statistics import mean
-from typing import Literal, TypedDict
+from typing import TypedDict
 
 import psutil
 
-CPUStatus = Literal["OK", "WARNING", "CRITICAL"]
+from linux_monitor.thresholds import (
+    ResourceStatus,
+    evaluate_status,
+    validate_number,
+    validate_thresholds,
+)
+
+CPUStatus = ResourceStatus
 
 DEFAULT_WARNING = 70.0
 DEFAULT_CRITICAL = 90.0
@@ -30,26 +37,6 @@ class CPUReport(CPUMetrics):
     critical_threshold: float
 
 
-def _validate_number(value: float, name: str) -> None:
-    """Reject booleans and non-numeric input values."""
-
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a number")
-
-
-def validate_thresholds(
-    warning: float,
-    critical: float,
-) -> None:
-    """Validate CPU warning and critical thresholds."""
-
-    _validate_number(warning, "Warning threshold")
-    _validate_number(critical, "Critical threshold")
-
-    if not 0 <= warning < critical <= 100:
-        raise ValueError("Thresholds must satisfy 0 <= warning < critical <= 100")
-
-
 def get_cpu_status(
     usage: float,
     warning: float = DEFAULT_WARNING,
@@ -57,20 +44,12 @@ def get_cpu_status(
 ) -> CPUStatus:
     """Classify CPU usage according to configured thresholds."""
 
-    validate_thresholds(warning, critical)
-
-    _validate_number(usage, "CPU usage")
-
-    if not 0 <= usage <= 100:
-        raise ValueError("CPU usage must be between 0 and 100")
-
-    if usage >= critical:
-        return "CRITICAL"
-
-    if usage >= warning:
-        return "WARNING"
-
-    return "OK"
+    return evaluate_status(
+        usage=usage,
+        warning=warning,
+        critical=critical,
+        resource="CPU",
+    )
 
 
 def collect_cpu_metrics(
@@ -78,7 +57,7 @@ def collect_cpu_metrics(
 ) -> CPUMetrics:
     """Collect CPU metrics using a single sampling interval."""
 
-    _validate_number(interval, "Sampling interval")
+    validate_number(interval, "Sampling interval")
 
     if not isfinite(interval) or interval <= 0:
         raise ValueError("Sampling interval must be positive and finite")
