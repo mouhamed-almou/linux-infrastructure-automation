@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linux-infrastructure-automation"
+version = "0.1.0"
+description = "Linux server monitoring and infrastructure automation toolkit"
+readme = "README.md"
+requires-python = ">=3.12"
+
+authors = [
+    { name = "Mouhamed Almou Inguidazane" }
+]
+
+dependencies = [
+    "psutil>=7.0.0",
+    "PyYAML>=6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4.0",
+    "pytest-cov>=6.2.0",
+    "ruff>=0.12.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --strict-markers --strict-config"
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.coverage.run]
+source = ["linux_monitor"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
