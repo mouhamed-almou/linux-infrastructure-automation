@@ -6,6 +6,18 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Physical memory monitoring with psutil.
+- Available-memory-based utilization calculations.
+- Byte-to-GiB conversion.
+- Configurable RAM warning and critical thresholds.
+- Shared resource threshold validation and evaluation.
+- Optional memory metric validation.
+- Graceful degradation for oversized optional metrics.
+- 100 automated memory monitoring tests.
+- 59 independent shared threshold tests.
+- Memory monitoring technical documentation.
+- Shared thresholds technical documentation.
+- Project architecture diagrams.
 - CPU resource monitoring module.
 - Per-CPU utilization and average CPU usage.
 - Configurable warning and critical thresholds.
@@ -30,3 +42,9 @@ All notable changes to this project will be documented here.
 - Reject boolean and non-numeric threshold values.
 - Validate CPU usage and sampling interval input types.
 - Add regression tests for threshold precision and input types.
+
+### Changed
+
+- Refactored CPU monitoring to reuse shared threshold logic.
+- Expanded automated regression testing to 216 tests.
+- Updated project structure and monitoring examples.

@@ -18,27 +18,46 @@ Bash and native Linux utilities.
 
 ## Project Status
 
-**In development — CPU monitoring implemented**
+**In development — CPU and physical memory monitoring implemented**
 
-The CPU monitoring module provides resource utilization metrics,
-configurable thresholds and JSON-compatible reports.
-
-Additional monitoring and administration features are planned.
+The toolkit currently supports CPU and physical memory monitoring
+with reusable threshold evaluation, input validation and
+JSON-compatible reports.
 
 ## Available Features
 
 - CPU utilization monitoring
 - Per-CPU utilization metrics
-- Logical CPU count
-- Physical core detection when available
-- Configurable warning and critical thresholds
-- CPU status classification
+- Logical and physical CPU detection
+- Physical memory monitoring
+- Available and free memory metrics
+- Byte-to-GiB conversion
+- Configurable resource thresholds
+- Shared threshold validation
+- Graceful handling of missing optional memory metrics
 - JSON-compatible reports
-- Automated CPU unit tests
+- Automated unit and regression testing
 
-## CPU Monitoring Documentation
+## Architecture
 
-[CPU Monitoring Guide](docs/cpu-monitoring.md)
+```mermaid
+flowchart TD
+    A["Linux Operating System"] --> B["psutil"]
+    B --> C["CPU Monitoring"]
+    B --> D["RAM Monitoring"]
+    C --> E["Shared Threshold Evaluation"]
+    D --> E
+    E --> F["Resource Status"]
+    F --> G["JSON-compatible Reports"]
+```
+
+## Technical Documentation
+
+| Module | Documentation |
+|--------|---------------|
+| CPU Monitoring | [CPU Guide](docs/cpu-monitoring.md) |
+| RAM Monitoring | [Memory Guide](docs/memory-monitoring.md) |
+| Shared Thresholds | [Threshold Guide](docs/thresholds.md) |
 
 ## Technology Stack
 
@@ -62,7 +81,9 @@ Additional monitoring and administration features are planned.
 - [x] Development dependencies
 - [x] Linting and formatting configuration
 - [x] CPU monitoring
-- [ ] Memory and swap monitoring
+- [x] Physical memory monitoring
+- [x] Shared threshold evaluation
+- [ ] Swap monitoring
 - [ ] Disk usage monitoring
 - [ ] System uptime and load average
 - [ ] JSON reports
@@ -75,6 +96,8 @@ Additional monitoring and administration features are planned.
 - [ ] Command-line interface
 - [ ] Scheduled automation
 - [x] CPU monitoring test suite
+- [x] Memory monitoring test suite
+- [x] Shared threshold test suite
 - [ ] Full integration test suite
 - [ ] GitHub Actions CI
 
@@ -86,14 +109,20 @@ linux-infrastructure-automation/
 │   └── workflows/
 ├── config/
 ├── docs/
-│   └── cpu-monitoring.md
+│   ├── cpu-monitoring.md
+│   ├── memory-monitoring.md
+│   └── thresholds.md
 ├── scripts/
 ├── src/
 │   └── linux_monitor/
 │       ├── __init__.py
-│       └── cpu.py
+│       ├── cpu.py
+│       ├── memory.py
+│       └── thresholds.py
 ├── tests/
-│   └── test_cpu.py
+│   ├── test_cpu.py
+│   ├── test_memory.py
+│   └── test_thresholds.py
 ├── .gitignore
 ├── CHANGELOG.md
 ├── README.md
@@ -152,25 +181,32 @@ ruff format --check src tests
 
 ## Usage
 
-Generate a CPU monitoring report:
+Generate CPU and physical memory reports:
 
 ```python
 import json
 
 from linux_monitor.cpu import get_cpu_report
+from linux_monitor.memory import get_memory_report
 
-report = get_cpu_report(
-    interval=1.0,
-    warning=70.0,
-    critical=90.0,
-)
+report = {
+    "cpu": get_cpu_report(),
+    "memory": get_memory_report(),
+}
 
-print(json.dumps(report, indent=4))
+print(json.dumps(report, indent=4, allow_nan=False))
 ```
+
+## Default Thresholds
+
+| Resource | Warning | Critical |
+|----------|---------|----------|
+| CPU | 70% | 90% |
+| RAM | 75% | 90% |
 
 ## Testing
 
-Run the automated test suite:
+Run all automated tests:
 
 ```bash
 python -m pytest
@@ -182,9 +218,18 @@ Run tests with branch coverage:
 python -m pytest --cov=linux_monitor --cov-branch --cov-report=term-missing --cov-fail-under=90
 ```
 
-The CPU monitoring test suite covers threshold classification,
-invalid inputs, unavailable system information, operating system
-errors and JSON serialization.
+### Latest Local Validation
+
+| Module | Tests | Coverage |
+|--------|------:|---------:|
+| CPU Monitoring | 57 | 100% |
+| Memory Monitoring | 100 | 100% |
+| Shared Thresholds | 59 | 100% |
+| Total | 216 | 100% |
+
+Validated locally on Ubuntu 26.04.1 LTS with Python 3.14.4.
+
+Coverage includes statement and branch coverage.
 
 ## Security and Privacy
 
