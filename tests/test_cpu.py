@@ -277,3 +277,71 @@ def test_invalid_thresholds_before_collection(mock_percent):
         get_cpu_report(warning=95, critical=80)
 
     mock_percent.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("values", "expected_usage", "expected_status"),
+    [
+        ([69.9] + [70.0] * 31, 69.996875, "OK"),
+        ([89.9] + [90.0] * 31, 89.996875, "WARNING"),
+    ],
+)
+def test_cpu_threshold_precision(values, expected_usage, expected_status):
+    """Prevent premature alerts caused by rounding."""
+
+    with (
+        patch(
+            "linux_monitor.cpu.psutil.cpu_percent",
+            return_value=values,
+        ),
+        patch(
+            "linux_monitor.cpu.psutil.cpu_count",
+            return_value=16,
+        ),
+    ):
+        report = get_cpu_report()
+
+    assert report["usage_percent"] == pytest.approx(expected_usage, abs=1e-10)
+    assert report["status"] == expected_status
+
+
+@pytest.mark.parametrize(
+    ("warning", "critical"),
+    [
+        (True, 90),
+        (False, 90),
+        (70, True),
+        (70, False),
+        ("70", 90),
+        (70, "90"),
+        (None, 90),
+        (70, None),
+    ],
+)
+def test_invalid_threshold_types(warning, critical):
+    """Reject boolean and non-numeric threshold values."""
+
+    with pytest.raises(TypeError, match="must be a number"):
+        validate_thresholds(warning, critical)
+
+
+@pytest.mark.parametrize(
+    "usage",
+    [True, False, "50", None],
+)
+def test_invalid_cpu_usage_types(usage):
+    """Reject invalid CPU usage types."""
+
+    with pytest.raises(TypeError, match="must be a number"):
+        get_cpu_status(usage)
+
+
+@pytest.mark.parametrize(
+    "interval",
+    [True, False, "1", None],
+)
+def test_invalid_interval_types(interval):
+    """Reject invalid sampling interval types."""
+
+    with pytest.raises(TypeError, match="must be a number"):
+        collect_cpu_metrics(interval)

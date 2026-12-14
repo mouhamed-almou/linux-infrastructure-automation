@@ -88,7 +88,15 @@ CPU utilization is collected using a single blocking sampling
 interval through psutil.cpu_percent with percpu=True.
 
 Overall utilization is calculated as the arithmetic mean of
-the logical CPU utilization values, rounded to two decimal places.
+the logical CPU utilization values.
+
+Threshold evaluation uses the unrounded average to prevent
+premature warning and critical alerts.
+
+Rounding should only be applied when displaying metrics.
+
+Thresholds, utilization values and sampling intervals must
+be numeric. Boolean values are explicitly rejected.
 
 The logical CPU count is derived from the returned samples.
 
@@ -100,6 +108,7 @@ in JSON output.
 
 | Condition | Exception |
 |-----------|-----------|
+| Invalid input types | TypeError |
 | Invalid thresholds | ValueError |
 | Invalid CPU usage | ValueError |
 | Invalid sampling interval | ValueError |

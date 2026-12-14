@@ -23,3 +23,10 @@ All notable changes to this project will be documented here.
 - Ruff linting and formatting configuration.
 - Git ignore rules.
 - Initial project documentation.
+
+### Fixed
+
+- Prevent premature CPU alerts caused by rounding.
+- Reject boolean and non-numeric threshold values.
+- Validate CPU usage and sampling interval input types.
+- Add regression tests for threshold precision and input types.
