@@ -18,11 +18,27 @@ Bash and native Linux utilities.
 
 ## Project Status
 
-**In development — Initial project setup**
+**In development — CPU monitoring implemented**
 
-The Python package structure and development environment
-are configured. Monitoring and administration features
-are under development.
+The CPU monitoring module provides resource utilization metrics,
+configurable thresholds and JSON-compatible reports.
+
+Additional monitoring and administration features are planned.
+
+## Available Features
+
+- CPU utilization monitoring
+- Per-CPU utilization metrics
+- Logical CPU count
+- Physical core detection when available
+- Configurable warning and critical thresholds
+- CPU status classification
+- JSON-compatible reports
+- Automated CPU unit tests
+
+## CPU Monitoring Documentation
+
+[CPU Monitoring Guide](docs/cpu-monitoring.md)
 
 ## Technology Stack
 
@@ -45,7 +61,7 @@ are under development.
 - [x] Python package configuration
 - [x] Development dependencies
 - [x] Linting and formatting configuration
-- [ ] CPU monitoring
+- [x] CPU monitoring
 - [ ] Memory and swap monitoring
 - [ ] Disk usage monitoring
 - [ ] System uptime and load average
@@ -58,7 +74,8 @@ are under development.
 - [ ] Backup and restore
 - [ ] Command-line interface
 - [ ] Scheduled automation
-- [ ] Automated test suite
+- [x] CPU monitoring test suite
+- [ ] Full integration test suite
 - [ ] GitHub Actions CI
 
 ## Project Structure
@@ -69,11 +86,14 @@ linux-infrastructure-automation/
 │   └── workflows/
 ├── config/
 ├── docs/
+│   └── cpu-monitoring.md
 ├── scripts/
 ├── src/
 │   └── linux_monitor/
-│       └── __init__.py
+│       ├── __init__.py
+│       └── cpu.py
 ├── tests/
+│   └── test_cpu.py
 ├── .gitignore
 ├── CHANGELOG.md
 ├── README.md
@@ -130,11 +150,41 @@ Check code formatting:
 ruff format --check src tests
 ```
 
+## Usage
+
+Generate a CPU monitoring report:
+
+```python
+import json
+
+from linux_monitor.cpu import get_cpu_report
+
+report = get_cpu_report(
+    interval=1.0,
+    warning=70.0,
+    critical=90.0,
+)
+
+print(json.dumps(report, indent=4))
+```
+
 ## Testing
 
-Pytest and coverage reporting are configured.
-The automated test suite will be introduced alongside
-the implementation of monitoring features.
+Run the automated test suite:
+
+```bash
+python -m pytest
+```
+
+Run tests with branch coverage:
+
+```bash
+python -m pytest --cov=linux_monitor --cov-branch --cov-report=term-missing --cov-fail-under=90
+```
+
+The CPU monitoring test suite covers threshold classification,
+invalid inputs, unavailable system information, operating system
+errors and JSON serialization.
 
 ## Security and Privacy
 
