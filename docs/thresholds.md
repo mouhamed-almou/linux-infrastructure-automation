@@ -63,6 +63,7 @@ Non-finite percentage values are rejected by range validation.
 |----------|---------|----------|
 | CPU | 70% | 90% |
 | RAM | 75% | 90% |
+| Swap | 50% | 80% |
 
 Default thresholds are defined by the individual monitoring modules.
 
@@ -152,3 +153,22 @@ python -m pytest tests/test_thresholds.py --cov=linux_monitor.thresholds --cov-b
 - [CPU Monitoring](cpu-monitoring.md)
 - [Memory Monitoring](memory-monitoring.md)
 - [Project README](../README.md)
+
+## Swap Threshold Behavior
+
+Swap capacity monitoring uses the shared threshold evaluator.
+
+| Condition | Status |
+|---|---|
+| No swap capacity | DISABLED |
+| Usage below 50% | OK |
+| Usage from 50% to below 80% | WARNING |
+| Usage at or above 80% | CRITICAL |
+
+The swap module handles the DISABLED state separately.
+
+Transfer activity is classified independently from capacity
+thresholds.
+
+See [Swap Monitoring](swap-monitoring.md) and
+[Swap Activity Monitoring](swap-activity.md).

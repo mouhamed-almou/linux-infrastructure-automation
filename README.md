@@ -18,46 +18,50 @@ Bash and native Linux utilities.
 
 ## Project Status
 
-**In development — CPU and physical memory monitoring implemented**
+Active development.
 
-The toolkit currently supports CPU and physical memory monitoring
-with reusable threshold evaluation, input validation and
-JSON-compatible reports.
+CPU, physical memory and swap monitoring are implemented
+and covered by automated tests.
 
 ## Available Features
 
-- CPU utilization monitoring
-- Per-CPU utilization metrics
-- Logical and physical CPU detection
-- Physical memory monitoring
-- Available and free memory metrics
-- Byte-to-GiB conversion
-- Configurable resource thresholds
-- Shared threshold validation
-- Graceful handling of missing optional memory metrics
-- JSON-compatible reports
-- Automated unit and regression testing
+| Feature | Status |
+|---|---|
+| CPU monitoring | Implemented |
+| Per-CPU utilization | Implemented |
+| Physical memory monitoring | Implemented |
+| Swap capacity monitoring | Implemented |
+| Swap activity monitoring | Implemented |
+| Configurable thresholds | Implemented |
+| Shared threshold validation | Implemented |
+| JSON-compatible resource reports | Implemented |
+| Automated unit tests | Implemented |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A["Linux Operating System"] --> B["psutil"]
-    B --> C["CPU Monitoring"]
-    B --> D["RAM Monitoring"]
-    C --> E["Shared Threshold Evaluation"]
-    D --> E
-    E --> F["Resource Status"]
-    F --> G["JSON-compatible Reports"]
+    A[Linux System] --> B[psutil]
+    B --> C[CPU Monitoring]
+    B --> D[Memory Monitoring]
+    B --> E[Swap Monitoring]
+    E --> F[Swap Activity Monitoring]
+    G[Shared Thresholds] --> C
+    G --> D
+    G --> E
+    C --> H[JSON-compatible Reports]
+    D --> H
+    E --> H
+    F --> H
 ```
 
 ## Technical Documentation
 
-| Module | Documentation |
-|--------|---------------|
-| CPU Monitoring | [CPU Guide](docs/cpu-monitoring.md) |
-| RAM Monitoring | [Memory Guide](docs/memory-monitoring.md) |
-| Shared Thresholds | [Threshold Guide](docs/thresholds.md) |
+- [CPU Monitoring](docs/cpu-monitoring.md)
+- [Memory Monitoring](docs/memory-monitoring.md)
+- [Swap Capacity Monitoring](docs/swap-monitoring.md)
+- [Swap Activity Monitoring](docs/swap-activity.md)
+- [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
 
@@ -75,6 +79,9 @@ flowchart TD
 
 ## Development Roadmap
 
+- [x] Swap capacity monitoring
+- [x] Swap activity monitoring
+
 - [x] Project structure
 - [x] Python virtual environment setup
 - [x] Python package configuration
@@ -83,7 +90,7 @@ flowchart TD
 - [x] CPU monitoring
 - [x] Physical memory monitoring
 - [x] Shared threshold evaluation
-- [ ] Swap monitoring
+
 - [ ] Disk usage monitoring
 - [ ] System uptime and load average
 - [ ] JSON reports
@@ -111,6 +118,8 @@ linux-infrastructure-automation/
 ├── docs/
 │   ├── cpu-monitoring.md
 │   ├── memory-monitoring.md
+│   ├── swap-monitoring.md
+│   ├── swap-activity.md
 │   └── thresholds.md
 ├── scripts/
 ├── src/
@@ -118,15 +127,19 @@ linux-infrastructure-automation/
 │       ├── __init__.py
 │       ├── cpu.py
 │       ├── memory.py
+│       ├── swap.py
+│       ├── swap_activity.py
 │       └── thresholds.py
 ├── tests/
 │   ├── test_cpu.py
 │   ├── test_memory.py
+│   ├── test_swap.py
+│   ├── test_swap_activity.py
 │   └── test_thresholds.py
 ├── .gitignore
 ├── CHANGELOG.md
-├── README.md
-└── pyproject.toml
+├── pyproject.toml
+└── README.md
 ```
 
 ## Requirements
@@ -181,55 +194,102 @@ ruff format --check src tests
 
 ## Usage
 
-Generate CPU and physical memory reports:
+### CPU, Memory and Swap Monitoring
 
 ```python
 import json
 
 from linux_monitor.cpu import get_cpu_report
 from linux_monitor.memory import get_memory_report
+from linux_monitor.swap_activity import get_swap_activity_report
 
 report = {
     "cpu": get_cpu_report(),
     "memory": get_memory_report(),
+    "swap": get_swap_activity_report(interval=1.0),
 }
 
 print(json.dumps(report, indent=4, allow_nan=False))
 ```
 
+### Swap Capacity Only
+
+```python
+from linux_monitor.swap import get_swap_report
+
+report = get_swap_report()
+
+print(f"Usage: {report['usage_percent']:.2f}%")
+print(f"Status: {report['status']}")
+```
+
+### Custom Swap Thresholds
+
+```python
+from linux_monitor.swap_activity import get_swap_activity_report
+
+report = get_swap_activity_report(
+    interval=2.0,
+    warning=40.0,
+    critical=75.0,
+)
+
+print(report["status"])
+print(report["activity"])
+```
+
 ## Default Thresholds
 
 | Resource | Warning | Critical |
-|----------|---------|----------|
+|---|---:|---:|
 | CPU | 70% | 90% |
 | RAM | 75% | 90% |
+| Swap | 50% | 80% |
+
+Thresholds are configurable.
+
+Swap monitoring also supports the DISABLED status.
 
 ## Testing
 
-Run all automated tests:
+Run the complete test suite.
 
 ```bash
 python -m pytest
 ```
 
-Run tests with branch coverage:
+Generate a coverage report.
 
 ```bash
-python -m pytest --cov=linux_monitor --cov-branch --cov-report=term-missing --cov-fail-under=90
+python -m pytest --cov=linux_monitor \
+    --cov-branch \
+    --cov-report=term-missing \
+    --cov-fail-under=90
 ```
 
 ### Latest Local Validation
 
-| Module | Tests | Coverage |
-|--------|------:|---------:|
-| CPU Monitoring | 57 | 100% |
-| Memory Monitoring | 100 | 100% |
-| Shared Thresholds | 59 | 100% |
-| Total | 216 | 100% |
+| Test suite | Tests | Result |
+|---|---:|---|
+| CPU | 57 | Passed |
+| Memory | 100 | Passed |
+| Swap capacity | 68 | Passed |
+| Swap activity | 54 | Passed |
+| Shared thresholds | 59 | Passed |
+| **Total** | **338** | **Passed** |
 
-Validated locally on Ubuntu 26.04.1 LTS with Python 3.14.4.
+- Statement coverage 100%
+- Branch coverage 100%
+- Minimum required coverage 90%
+- Ruff linting passed
+- Ruff formatting passed
 
-Coverage includes statement and branch coverage.
+Validation environment
+
+- Ubuntu 26.04.1 LTS
+- Python 3.14.4
+- pytest 9.2.0
+- VirtualBox virtual machine
 
 ## Security and Privacy
 

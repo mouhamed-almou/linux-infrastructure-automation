@@ -6,6 +6,15 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Swap capacity and utilization monitoring.
+- Swap availability detection and disabled state handling.
+- Configurable swap warning and critical thresholds.
+- Swap activity monitoring using two samples.
+- Swap-in and swap-out transfer rate calculations.
+- Monotonic sampling interval measurement.
+- Transfer counter reset detection.
+- 68 swap capacity tests and 54 swap activity tests.
+- Technical documentation for swap monitoring.
 - Physical memory monitoring with psutil.
 - Available-memory-based utilization calculations.
 - Byte-to-GiB conversion.
