@@ -3,6 +3,8 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+![Local Tests](https://img.shields.io/badge/Local%20Tests-617%20Passed-brightgreen)
+![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
 
 A Linux infrastructure automation toolkit designed to simplify
 server monitoring, system administration and routine maintenance.
@@ -20,8 +22,11 @@ Bash and native Linux utilities.
 
 Active development.
 
-CPU, physical memory and swap monitoring are implemented
-and covered by automated tests.
+CPU, physical memory, swap capacity, swap activity and disk
+capacity monitoring are implemented and covered by automated tests.
+
+The latest local validation completed successfully with
+617 passing tests and 100% statement and branch coverage.
 
 ## Available Features
 
@@ -32,8 +37,12 @@ and covered by automated tests.
 | Physical memory monitoring | Implemented |
 | Swap capacity monitoring | Implemented |
 | Swap activity monitoring | Implemented |
+| Disk capacity monitoring | Implemented |
+| Reserved disk space calculation | Implemented |
+| Read-only filesystem detection | Implemented |
 | Configurable thresholds | Implemented |
 | Shared threshold validation | Implemented |
+| Shared byte validation and GiB conversion | Implemented |
 | JSON-compatible resource reports | Implemented |
 | Automated unit tests | Implemented |
 
@@ -42,17 +51,24 @@ and covered by automated tests.
 ```mermaid
 flowchart TD
     A[Linux System] --> B[psutil]
+    A --> I[os.statvfs]
     B --> C[CPU Monitoring]
     B --> D[Memory Monitoring]
     B --> E[Swap Monitoring]
     E --> F[Swap Activity Monitoring]
+    I --> J[Disk Monitoring]
     G[Shared Thresholds] --> C
     G --> D
     G --> E
+    G --> J
+    K[Shared Units] --> D
+    K --> E
+    K --> J
     C --> H[JSON-compatible Reports]
     D --> H
     E --> H
     F --> H
+    J --> H
 ```
 
 ## Technical Documentation
@@ -61,6 +77,7 @@ flowchart TD
 - [Memory Monitoring](docs/memory-monitoring.md)
 - [Swap Capacity Monitoring](docs/swap-monitoring.md)
 - [Swap Activity Monitoring](docs/swap-activity.md)
+- [Disk Capacity Monitoring](docs/disk-monitoring.md)
 - [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
@@ -70,8 +87,9 @@ flowchart TD
 | Linux | Target operating system |
 | Python | Application logic |
 | Bash | System automation |
-| psutil | System resource monitoring |
-| PyYAML | Configuration management |
+| psutil | CPU, memory and swap monitoring |
+| `os.statvfs()` | Filesystem capacity statistics |
+| PyYAML | Planned YAML configuration support |
 | Pytest | Automated testing |
 | Pytest-cov | Test coverage |
 | Ruff | Linting and formatting |
@@ -79,8 +97,7 @@ flowchart TD
 
 ## Development Roadmap
 
-- [x] Swap capacity monitoring
-- [x] Swap activity monitoring
+### Completed
 
 - [x] Project structure
 - [x] Python virtual environment setup
@@ -89,24 +106,30 @@ flowchart TD
 - [x] Linting and formatting configuration
 - [x] CPU monitoring
 - [x] Physical memory monitoring
+- [x] Swap capacity monitoring
+- [x] Swap activity monitoring
+- [x] Disk capacity monitoring
 - [x] Shared threshold evaluation
-
-- [ ] Disk usage monitoring
-- [ ] System uptime and load average
-- [ ] JSON reports
-- [ ] Systemd service monitoring
-- [ ] User and permission management
-- [ ] SSH configuration checks
-- [ ] Firewall and Fail2ban checks
-- [ ] System log analysis
-- [ ] Backup and restore
-- [ ] Command-line interface
-- [ ] Scheduled automation
+- [x] Shared byte validation and unit conversion
+- [x] Individual JSON-compatible resource reports
 - [x] CPU monitoring test suite
 - [x] Memory monitoring test suite
+- [x] Swap monitoring test suites
+- [x] Disk monitoring test suite
 - [x] Shared threshold test suite
-- [ ] Full integration test suite
+- [x] Shared units test suite
+
+### Planned
+
+- [ ] YAML configuration
+- [ ] Unified JSON report
+- [ ] Systemd service monitoring
+- [ ] SSH configuration checks
+- [ ] UFW and Fail2ban checks
+- [ ] Backup and restore automation
+- [ ] System log analysis
 - [ ] GitHub Actions CI
+- [ ] Release v1.0.0
 
 ## Project Structure
 
@@ -117,6 +140,7 @@ linux-infrastructure-automation/
 ├── config/
 ├── docs/
 │   ├── cpu-monitoring.md
+│   ├── disk-monitoring.md
 │   ├── memory-monitoring.md
 │   ├── swap-monitoring.md
 │   ├── swap-activity.md
@@ -126,16 +150,20 @@ linux-infrastructure-automation/
 │   └── linux_monitor/
 │       ├── __init__.py
 │       ├── cpu.py
+│       ├── disk.py
 │       ├── memory.py
 │       ├── swap.py
 │       ├── swap_activity.py
-│       └── thresholds.py
+│       ├── thresholds.py
+│       └── units.py
 ├── tests/
 │   ├── test_cpu.py
+│   ├── test_disk.py
 │   ├── test_memory.py
 │   ├── test_swap.py
 │   ├── test_swap_activity.py
-│   └── test_thresholds.py
+│   ├── test_thresholds.py
+│   └── test_units.py
 ├── .gitignore
 ├── CHANGELOG.md
 ├── pyproject.toml
@@ -194,12 +222,13 @@ ruff format --check src tests
 
 ## Usage
 
-### CPU, Memory and Swap Monitoring
+### CPU, Memory, Swap and Disk Monitoring
 
 ```python
 import json
 
 from linux_monitor.cpu import get_cpu_report
+from linux_monitor.disk import get_disk_report
 from linux_monitor.memory import get_memory_report
 from linux_monitor.swap_activity import get_swap_activity_report
 
@@ -207,6 +236,7 @@ report = {
     "cpu": get_cpu_report(),
     "memory": get_memory_report(),
     "swap": get_swap_activity_report(interval=1.0),
+    "disk": get_disk_report("/"),
 }
 
 print(json.dumps(report, indent=4, allow_nan=False))
@@ -238,6 +268,34 @@ print(report["status"])
 print(report["activity"])
 ```
 
+### Disk Capacity Monitoring
+
+```python
+import json
+
+from linux_monitor.disk import get_disk_report
+
+report = get_disk_report("/")
+
+print(json.dumps(report, indent=4, allow_nan=False))
+```
+
+### Custom Disk Thresholds
+
+```python
+from linux_monitor.disk import get_disk_report
+
+report = get_disk_report(
+    path="/home",
+    warning=70.0,
+    critical=85.0,
+)
+
+print(report["status"])
+print(report["available_gib"])
+print(report["reserved_gib"])
+```
+
 ## Default Thresholds
 
 | Resource | Warning | Critical |
@@ -245,10 +303,15 @@ print(report["activity"])
 | CPU | 70% | 90% |
 | RAM | 75% | 90% |
 | Swap | 50% | 80% |
+| Disk | 80% | 90% |
 
-Thresholds are configurable.
+Thresholds are configurable and evaluated before display rounding.
 
-Swap monitoring also supports the DISABLED status.
+Additional resource states include
+
+- `DISABLED` for disabled swap.
+- `READ_ONLY` for read-only filesystems.
+- `UNKNOWN` for undefined writable filesystem utilization.
 
 ## Testing
 
@@ -275,14 +338,21 @@ python -m pytest --cov=linux_monitor \
 | Memory | 100 | Passed |
 | Swap capacity | 68 | Passed |
 | Swap activity | 54 | Passed |
+| Disk capacity | 198 | Passed |
 | Shared thresholds | 59 | Passed |
-| **Total** | **338** | **Passed** |
+| Shared units | 81 | Passed |
+| **Total** | **617** | **Passed** |
 
-- Statement coverage 100%
-- Branch coverage 100%
-- Minimum required coverage 90%
-- Ruff linting passed
-- Ruff formatting passed
+| Quality metric | Result |
+|---|---:|
+| Statement coverage | 100% |
+| Branch coverage | 100% |
+| Statements covered | 282/282 |
+| Branches covered | 84/84 |
+| Minimum required coverage | 90% |
+| Ruff linting | Passed |
+| Ruff formatting | Passed |
+| Dependency validation | Passed |
 
 Validation environment
 
@@ -290,6 +360,9 @@ Validation environment
 - Python 3.14.4
 - pytest 9.2.0
 - VirtualBox virtual machine
+
+The badges and results above reflect the latest local validation.
+Automated continuous integration is planned.
 
 ## Security and Privacy
 
