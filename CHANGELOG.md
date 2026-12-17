@@ -6,6 +6,18 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Linux filesystem capacity monitoring using os.statvfs().
+- User-accessible disk utilization calculations.
+- Reserved and available disk space reporting.
+- Read-only filesystem detection.
+- Configurable disk warning and critical thresholds.
+- Zero-capacity filesystem handling.
+- JSON-compatible disk capacity reports.
+- Shared byte validation and GiB conversion utilities.
+- 198 automated disk capacity tests.
+- 81 automated shared unit conversion and validation tests.
+- Disk monitoring technical documentation.
+
 - Swap capacity and utilization monitoring.
 - Swap availability detection and disabled state handling.
 - Configurable swap warning and critical thresholds.
@@ -53,6 +65,11 @@ All notable changes to this project will be documented here.
 - Add regression tests for threshold precision and input types.
 
 ### Changed
+
+- Refactored memory and swap modules to reuse shared units.
+- Expanded the regression test suite to 617 passing tests.
+- Achieved 100% local statement and branch coverage across 282 statements and 84 branches.
+- Updated the architecture diagram, project structure and monitoring examples.
 
 - Refactored CPU monitoring to reuse shared threshold logic.
 - Expanded automated regression testing to 216 tests.

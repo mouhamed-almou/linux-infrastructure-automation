@@ -9,10 +9,12 @@ from linux_monitor.thresholds import (
     evaluate_status,
     validate_thresholds,
 )
+from linux_monitor.units import BYTES_PER_GIB as BYTES_PER_GIB
+from linux_monitor.units import bytes_to_gib as bytes_to_gib
+from linux_monitor.units import validate_bytes
 
 DEFAULT_WARNING = 75.0
 DEFAULT_CRITICAL = 90.0
-BYTES_PER_GIB = 1024**3
 
 
 class MemoryMetrics(TypedDict):
@@ -40,16 +42,6 @@ class MemoryReport(MemoryMetrics):
     critical_threshold: float
 
 
-def _validate_bytes(value: int, name: str) -> None:
-    """Validate a non-negative integer byte count."""
-
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-
-    if value < 0:
-        raise ValueError(f"{name} cannot be negative")
-
-
 def _optional_bytes(
     value: int | None,
     name: str,
@@ -60,20 +52,12 @@ def _optional_bytes(
     if value is None:
         return None
 
-    _validate_bytes(value, name)
+    validate_bytes(value, name)
 
     if value > total:
         return None
 
     return value
-
-
-def bytes_to_gib(value: int) -> float:
-    """Convert bytes to gibibytes without display rounding."""
-
-    _validate_bytes(value, "Memory value")
-
-    return value / BYTES_PER_GIB
 
 
 def calculate_memory_usage(
@@ -82,8 +66,8 @@ def calculate_memory_usage(
 ) -> float:
     """Calculate memory usage based on available physical memory."""
 
-    _validate_bytes(total, "Total memory")
-    _validate_bytes(available, "Available memory")
+    validate_bytes(total, "Total memory")
+    validate_bytes(available, "Available memory")
 
     if total == 0:
         raise ValueError("Total memory must be greater than zero")
@@ -125,8 +109,8 @@ def collect_memory_metrics() -> MemoryMetrics:
 
         usage = calculate_memory_usage(total, available)
 
-        _validate_bytes(used, "Used memory")
-        _validate_bytes(free, "Free memory")
+        validate_bytes(used, "Used memory")
+        validate_bytes(free, "Free memory")
 
         if used > total or free > total:
             raise ValueError("Memory values cannot exceed total memory")

@@ -4,12 +4,12 @@ from typing import Literal, TypedDict
 
 import psutil
 
-from linux_monitor.memory import bytes_to_gib
 from linux_monitor.thresholds import (
     ResourceStatus,
     evaluate_status,
     validate_thresholds,
 )
+from linux_monitor.units import bytes_to_gib
 
 DEFAULT_WARNING = 50.0
 DEFAULT_CRITICAL = 80.0
