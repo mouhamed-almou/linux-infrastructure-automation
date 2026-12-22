@@ -1,0 +1,29 @@
+# Linux Infrastructure Automation
+# Default resource monitoring configuration.
+#
+# All thresholds are expressed as percentages.
+# Valid range: 0 <= warning < critical <= 100.
+
+# CPU utilization thresholds.
+cpu:
+  warning: 70.0
+  critical: 90.0
+
+# Physical memory utilization thresholds.
+memory:
+  warning: 75.0
+  critical: 90.0
+
+# Swap capacity utilization thresholds.
+swap:
+  warning: 50.0
+  critical: 80.0
+
+# Filesystem capacity monitoring.
+disk:
+  warning: 80.0
+  critical: 90.0
+
+  # Filesystem paths to monitor.
+  paths:
+    - "/"
