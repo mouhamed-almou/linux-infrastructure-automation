@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
-![Local Tests](https://img.shields.io/badge/Local%20Tests-617%20Passed-brightgreen)
+![Local Tests](https://img.shields.io/badge/Local%20Tests-749%20Passed-brightgreen)
 ![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
 
 A Linux infrastructure automation toolkit designed to simplify
@@ -26,7 +26,7 @@ CPU, physical memory, swap capacity, swap activity and disk
 capacity monitoring are implemented and covered by automated tests.
 
 The latest local validation completed successfully with
-617 passing tests and 100% statement and branch coverage.
+749 passing tests and 100% statement and branch coverage.
 
 ## Available Features
 
@@ -41,6 +41,8 @@ The latest local validation completed successfully with
 | Reserved disk space calculation | Implemented |
 | Read-only filesystem detection | Implemented |
 | Configurable thresholds | Implemented |
+| YAML configuration loading | Implemented |
+| YAML configuration validation | Implemented |
 | Shared threshold validation | Implemented |
 | Shared byte validation and GiB conversion | Implemented |
 | JSON-compatible resource reports | Implemented |
@@ -69,6 +71,9 @@ flowchart TD
     E --> H
     F --> H
     J --> H
+    L[monitoring.yaml] --> M[Configuration Loader]
+    G --> M
+    M --> N[Validated Settings]
 ```
 
 ## Technical Documentation
@@ -78,6 +83,7 @@ flowchart TD
 - [Swap Capacity Monitoring](docs/swap-monitoring.md)
 - [Swap Activity Monitoring](docs/swap-activity.md)
 - [Disk Capacity Monitoring](docs/disk-monitoring.md)
+- [YAML Configuration](docs/yaml-configuration.md)
 - [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
@@ -89,7 +95,7 @@ flowchart TD
 | Bash | System automation |
 | psutil | CPU, memory and swap monitoring |
 | `os.statvfs()` | Filesystem capacity statistics |
-| PyYAML | Planned YAML configuration support |
+| PyYAML | Configuration loading and validation |
 | Pytest | Automated testing |
 | Pytest-cov | Test coverage |
 | Ruff | Linting and formatting |
@@ -118,10 +124,11 @@ flowchart TD
 - [x] Disk monitoring test suite
 - [x] Shared threshold test suite
 - [x] Shared units test suite
+- [x] YAML configuration
+- [x] YAML configuration test suite
 
 ### Planned
 
-- [ ] YAML configuration
 - [ ] Unified JSON report
 - [ ] Systemd service monitoring
 - [ ] SSH configuration checks
@@ -138,17 +145,20 @@ linux-infrastructure-automation/
 ├── .github/
 │   └── workflows/
 ├── config/
+│   └── monitoring.yaml
 ├── docs/
 │   ├── cpu-monitoring.md
 │   ├── disk-monitoring.md
 │   ├── memory-monitoring.md
 │   ├── swap-monitoring.md
 │   ├── swap-activity.md
-│   └── thresholds.md
+│   ├── thresholds.md
+│   └── yaml-configuration.md
 ├── scripts/
 ├── src/
 │   └── linux_monitor/
 │       ├── __init__.py
+│       ├── config.py
 │       ├── cpu.py
 │       ├── disk.py
 │       ├── memory.py
@@ -157,6 +167,7 @@ linux-infrastructure-automation/
 │       ├── thresholds.py
 │       └── units.py
 ├── tests/
+│   ├── test_config.py
 │   ├── test_cpu.py
 │   ├── test_disk.py
 │   ├── test_memory.py
@@ -296,6 +307,33 @@ print(report["available_gib"])
 print(report["reserved_gib"])
 ```
 
+### YAML Configuration
+
+Monitoring thresholds and filesystem paths can be loaded
+from `config/monitoring.yaml`.
+
+```python
+from linux_monitor.config import load_config
+from linux_monitor.disk import get_disk_report
+
+config = load_config()
+disk = config["disk"]
+
+for path in disk["paths"]:
+    report = get_disk_report(
+        path=path,
+        warning=disk["warning"],
+        critical=disk["critical"],
+    )
+
+    print(report["status"])
+```
+
+Run the example from the repository root.
+
+See [YAML configuration guide](docs/yaml-configuration.md)
+for configuration rules and usage examples.
+
 ## Default Thresholds
 
 | Resource | Warning | Critical |
@@ -341,14 +379,15 @@ python -m pytest --cov=linux_monitor \
 | Disk capacity | 198 | Passed |
 | Shared thresholds | 59 | Passed |
 | Shared units | 81 | Passed |
-| **Total** | **617** | **Passed** |
+| YAML configuration | 132 | Passed |
+| **Total** | **749** | **Passed** |
 
 | Quality metric | Result |
 |---|---:|
 | Statement coverage | 100% |
 | Branch coverage | 100% |
-| Statements covered | 282/282 |
-| Branches covered | 84/84 |
+| Statements covered | 340/340 |
+| Branches covered | 118/118 |
 | Minimum required coverage | 90% |
 | Ruff linting | Passed |
 | Ruff formatting | Passed |
