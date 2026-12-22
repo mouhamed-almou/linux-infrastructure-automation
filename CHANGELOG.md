@@ -6,6 +6,14 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Centralized YAML monitoring configuration.
+- Configuration loading through PyYAML safe_load.
+- Resource section and threshold validation.
+- Absolute filesystem path validation.
+- 132 automated YAML configuration tests.
+- Disk threshold integration tests.
+- YAML configuration technical documentation.
+
 - Linux filesystem capacity monitoring using os.statvfs().
 - User-accessible disk utilization calculations.
 - Reserved and available disk space reporting.
@@ -65,6 +73,11 @@ All notable changes to this project will be documented here.
 - Add regression tests for threshold precision and input types.
 
 ### Changed
+
+- Expanded the regression test suite to 749 passing tests.
+- Maintained 100% local statement and branch coverage across 340 statements and 118 branches.
+- Updated the architecture diagram and project structure.
+- Added configuration-driven monitoring examples.
 
 - Refactored memory and swap modules to reuse shared units.
 - Expanded the regression test suite to 617 passing tests.
