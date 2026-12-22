@@ -6,6 +6,15 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Unified JSON monitoring report for CPU, memory, swap and disks.
+- Timezone-aware UTC timestamps in ISO 8601 format.
+- Integration with validated YAML monitoring thresholds.
+- Ordered reporting for multiple filesystem paths.
+- Combined swap capacity and activity reporting.
+- Strict JSON serialization with non-finite value rejection.
+- 39 automated unified report tests.
+- Unified JSON report technical documentation.
+
 - Centralized YAML monitoring configuration.
 - Configuration loading through PyYAML safe_load.
 - Resource section and threshold validation.
