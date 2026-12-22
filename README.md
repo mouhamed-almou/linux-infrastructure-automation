@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
-![Local Tests](https://img.shields.io/badge/Local%20Tests-749%20Passed-brightgreen)
+![Local Tests](https://img.shields.io/badge/Local%20Tests-788%20Passed-brightgreen)
 ![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
 
 A Linux infrastructure automation toolkit designed to simplify
@@ -25,8 +25,11 @@ Active development.
 CPU, physical memory, swap capacity, swap activity and disk
 capacity monitoring are implemented and covered by automated tests.
 
+A unified JSON report combines these resources using validated
+YAML configuration and a UTC timestamp.
+
 The latest local validation completed successfully with
-749 passing tests and 100% statement and branch coverage.
+788 passing tests and 100% statement and branch coverage.
 
 ## Available Features
 
@@ -46,6 +49,9 @@ The latest local validation completed successfully with
 | Shared threshold validation | Implemented |
 | Shared byte validation and GiB conversion | Implemented |
 | JSON-compatible resource reports | Implemented |
+| Unified JSON monitoring report | Implemented |
+| Strict JSON serialization | Implemented |
+| UTC report timestamps | Implemented |
 | Automated unit tests | Implemented |
 
 ## Architecture
@@ -74,6 +80,12 @@ flowchart TD
     L[monitoring.yaml] --> M[Configuration Loader]
     G --> M
     M --> N[Validated Settings]
+    M --> Report[Unified Report Generator]
+    C --> Report
+    D --> Report
+    F --> Report
+    Report --> Serializer[Strict JSON Serialization]
+    J --> Report
 ```
 
 ## Technical Documentation
@@ -84,6 +96,7 @@ flowchart TD
 - [Swap Activity Monitoring](docs/swap-activity.md)
 - [Disk Capacity Monitoring](docs/disk-monitoring.md)
 - [YAML Configuration](docs/yaml-configuration.md)
+- [Unified JSON Report](docs/unified-json-report.md)
 - [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
@@ -126,10 +139,12 @@ flowchart TD
 - [x] Shared units test suite
 - [x] YAML configuration
 - [x] YAML configuration test suite
+- [x] Unified JSON report
+- [x] Strict JSON serialization
+- [x] Unified report test suite
 
 ### Planned
 
-- [ ] Unified JSON report
 - [ ] Systemd service monitoring
 - [ ] SSH configuration checks
 - [ ] UFW and Fail2ban checks
@@ -153,12 +168,14 @@ linux-infrastructure-automation/
 │   ├── swap-monitoring.md
 │   ├── swap-activity.md
 │   ├── thresholds.md
+│   ├── unified-json-report.md
 │   └── yaml-configuration.md
 ├── scripts/
 ├── src/
 │   └── linux_monitor/
 │       ├── __init__.py
 │       ├── config.py
+│       ├── report.py
 │       ├── cpu.py
 │       ├── disk.py
 │       ├── memory.py
@@ -168,6 +185,7 @@ linux-infrastructure-automation/
 │       └── units.py
 ├── tests/
 │   ├── test_config.py
+│   ├── test_report.py
 │   ├── test_cpu.py
 │   ├── test_disk.py
 │   ├── test_memory.py
@@ -232,6 +250,29 @@ ruff format --check src tests
 ```
 
 ## Usage
+
+### Unified JSON Report
+
+Generate a single monitoring report using the configured CPU, memory,
+swap and disk thresholds.
+
+```bash
+python - <<'PYTHON'
+from linux_monitor.report import generate_report, serialize_report
+
+report = generate_report()
+print(serialize_report(report))
+PYTHON
+```
+
+The report includes a UTC timestamp, resource-specific statuses,
+configured thresholds and one disk report per configured path.
+
+Swap capacity and activity are collected through the existing swap
+activity module.
+
+See the [Unified JSON Report guide](docs/unified-json-report.md)
+for the complete API, output structure and error handling.
 
 ### CPU, Memory, Swap and Disk Monitoring
 
@@ -380,13 +421,14 @@ python -m pytest --cov=linux_monitor \
 | Shared thresholds | 59 | Passed |
 | Shared units | 81 | Passed |
 | YAML configuration | 132 | Passed |
-| **Total** | **749** | **Passed** |
+| Unified JSON report | 39 | Passed |
+| **Total** | **788** | **Passed** |
 
 | Quality metric | Result |
 |---|---:|
 | Statement coverage | 100% |
 | Branch coverage | 100% |
-| Statements covered | 340/340 |
+| Statements covered | 359/359 |
 | Branches covered | 118/118 |
 | Minimum required coverage | 90% |
 | Ruff linting | Passed |
