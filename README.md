@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
-![Status](https://img.shields.io/badge/Status-Release%20Candidate-blue)
+[![Release](https://img.shields.io/github/v/release/mouhamed-almou/linux-infrastructure-automation)](https://github.com/mouhamed-almou/linux-infrastructure-automation/releases/latest)
 ![Version](https://img.shields.io/badge/Version-1.0.0-blue)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![CI](https://github.com/mouhamed-almou/linux-infrastructure-automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mouhamed-almou/linux-infrastructure-automation/actions/workflows/ci.yml)
@@ -207,9 +207,9 @@ flowchart TD
 
 - [x] GitHub Actions CI
 
-### Planned
+### Releases
 
-- [ ] Publish GitHub release v1.0.0
+See [GitHub Releases](https://github.com/mouhamed-almou/linux-infrastructure-automation/releases) for published versions and release notes.
 
 ## Project Structure
 
