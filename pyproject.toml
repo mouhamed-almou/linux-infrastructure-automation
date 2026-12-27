@@ -1,13 +1,15 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "linux-infrastructure-automation"
-version = "0.1.0"
+version = "1.0.0"
 description = "Linux server monitoring and infrastructure automation toolkit"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 
 authors = [
     { name = "Mouhamed Almou Inguidazane" }
@@ -17,6 +19,13 @@ dependencies = [
     "psutil>=7.0.0",
     "PyYAML>=6.0.2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/mouhamed-almou/linux-infrastructure-automation"
+Repository = "https://github.com/mouhamed-almou/linux-infrastructure-automation"
+Issues = "https://github.com/mouhamed-almou/linux-infrastructure-automation/issues"
+Changelog = "https://github.com/mouhamed-almou/linux-infrastructure-automation/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/mouhamed-almou/linux-infrastructure-automation/tree/main/docs"
 
 [project.optional-dependencies]
 dev = [

@@ -2,7 +2,9 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+[![Release](https://img.shields.io/github/v/release/mouhamed-almou/linux-infrastructure-automation)](https://github.com/mouhamed-almou/linux-infrastructure-automation/releases/latest)
+![Version](https://img.shields.io/badge/Version-1.0.0-blue)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![CI](https://github.com/mouhamed-almou/linux-infrastructure-automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mouhamed-almou/linux-infrastructure-automation/actions/workflows/ci.yml)
 ![Local Tests](https://img.shields.io/badge/Local%20Tests-1153%20Passed-brightgreen)
 ![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
@@ -205,9 +207,9 @@ flowchart TD
 
 - [x] GitHub Actions CI
 
-### Planned
+### Releases
 
-- [ ] Release v1.0.0
+See [GitHub Releases](https://github.com/mouhamed-almou/linux-infrastructure-automation/releases) for published versions and release notes.
 
 ## Project Structure
 
@@ -266,6 +268,7 @@ linux-infrastructure-automation/
 ├── .gitignore
 ├── CHANGELOG.md
 ├── pyproject.toml
+├── LICENSE
 └── README.md
 ```
 
@@ -629,7 +632,8 @@ Validation environment
 - pytest 9.2.0
 - VirtualBox virtual machine
 
-The badges and results above reflect the latest local validation.
+The local test and coverage badges reflect the latest local validation.
+
 ## Continuous Integration
 
 [GitHub Actions](https://github.com/mouhamed-almou/linux-infrastructure-automation/actions/workflows/ci.yml)
@@ -656,7 +660,7 @@ The project excludes local environment files, private keys,
 generated logs and reports from version control through
 .gitignore rules.
 
-System administration features will be developed and tested
+System administration features are developed and tested
 in isolated environments.
 
 ## Development Principles
@@ -680,4 +684,6 @@ Aspiring DevOps & Cloud Engineer
 
 ## License
 
-A license has not yet been selected.
+This project is licensed under the [MIT License](LICENSE).
+
+Copyright (c) 2026 Mouhamed Almou Inguidazane.
