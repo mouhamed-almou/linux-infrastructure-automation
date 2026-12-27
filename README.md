@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
-![Local Tests](https://img.shields.io/badge/Local%20Tests-945%20Passed-brightgreen)
+![Local Tests](https://img.shields.io/badge/Local%20Tests-1023%20Passed-brightgreen)
 ![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
 
 A Linux infrastructure automation toolkit designed to simplify
@@ -34,8 +34,11 @@ service state inspection and execution error handling.
 Read-only security checks cover SSH authentication settings,
 UFW default firewall policies and Fail2ban SSH jail statistics.
 
+Local backup automation supports compressed archives, SHA-256
+integrity verification, controlled restoration and retention policies.
+
 The latest local validation completed successfully with
-945 passing tests and 100% statement and branch coverage.
+1023 passing tests and 100% statement and branch coverage.
 
 ## Available Features
 
@@ -64,6 +67,10 @@ The latest local validation completed successfully with
 | UFW firewall monitoring | Implemented |
 | Fail2ban SSH jail monitoring | Implemented |
 | Aggregated security reports | Implemented |
+| Compressed directory backups | Implemented |
+| SHA-256 integrity verification | Implemented |
+| Controlled backup restoration | Implemented |
+| Backup retention and dry-run mode | Implemented |
 | Automated unit tests | Implemented |
 
 ## Architecture
@@ -105,6 +112,11 @@ flowchart TD
     ServiceReport --> Security[Security Checks]
     AdminTools[SSH UFW Fail2ban] --> Security
     Security --> SecurityReport[Security Report]
+    SourceData[Local Directory] --> Backup[Backup Automation]
+    Backup --> Archive[Compressed Archive]
+    Archive --> Integrity[SHA-256 Verification]
+    Integrity --> Restore[Controlled Restore]
+    Archive --> Retention[Retention Policy]
 ```
 
 ## Technical Documentation
@@ -118,6 +130,7 @@ flowchart TD
 - [Unified JSON Report](docs/unified-json-report.md)
 - [Systemd Service Monitoring](docs/service-monitoring.md)
 - [Security Configuration Checks](docs/security-checks.md)
+- [Backup and Restore Automation](docs/backup-restore.md)
 - [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
@@ -168,10 +181,13 @@ flowchart TD
 - [x] SSH configuration checks
 - [x] UFW and Fail2ban checks
 - [x] Security monitoring test suite
+- [x] Backup and restore automation
+- [x] SHA-256 backup integrity verification
+- [x] Backup retention policies
+- [x] Backup automation test suite
 
 ### Planned
 
-- [ ] Backup and restore automation
 - [ ] System log analysis
 - [ ] GitHub Actions CI
 - [ ] Release v1.0.0
@@ -191,6 +207,7 @@ linux-infrastructure-automation/
 │   ├── swap-monitoring.md
 │   ├── swap-activity.md
 │   ├── thresholds.md
+│   ├── backup-restore.md
 │   ├── security-checks.md
 │   ├── service-monitoring.md
 │   ├── unified-json-report.md
@@ -201,6 +218,7 @@ linux-infrastructure-automation/
 │       ├── __init__.py
 │       ├── config.py
 │       ├── report.py
+│       ├── backup.py
 │       ├── security.py
 │       ├── services.py
 │       ├── cpu.py
@@ -213,6 +231,7 @@ linux-infrastructure-automation/
 ├── tests/
 │   ├── test_config.py
 │   ├── test_report.py
+│   ├── test_backup.py
 │   ├── test_security.py
 │   ├── test_services.py
 │   ├── test_cpu.py
@@ -279,6 +298,38 @@ ruff format --check src tests
 ```
 
 ## Usage
+
+### Backup and Restore Automation
+
+Create compressed local directory backups, verify their integrity
+and restore files into a new destination directory.
+
+```python
+from linux_monitor.backup import (
+    create_backup,
+    restore_backup,
+    verify_backup,
+)
+
+from pathlib import Path
+
+source = Path("example-data")
+destination = Path("example-backups")
+
+report = create_backup(source, destination)
+archive = destination / report["archive"]
+
+if verify_backup(archive):
+    restore_backup(archive, "example-restored")
+```
+
+The source and backup directories must already exist.
+The restore destination must be new.
+
+Retention uses dry-run mode by default.
+
+See the [backup and restore guide](docs/backup-restore.md)
+for a runnable temporary example, retention policies and limitations.
 
 ### Security Configuration Checks
 
@@ -502,14 +553,15 @@ python -m pytest --cov=linux_monitor \
 | Unified JSON report | 39 | Passed |
 | Systemd service monitoring | 83 | Passed |
 | Security configuration checks | 74 | Passed |
-| **Total** | **945** | **Passed** |
+| Backup and restore automation | 78 | Passed |
+| **Total** | **1023** | **Passed** |
 
 | Quality metric | Result |
 |---|---:|
 | Statement coverage | 100% |
 | Branch coverage | 100% |
-| Statements covered | 514/514 |
-| Branches covered | 190/190 |
+| Statements covered | 642/642 |
+| Branches covered | 242/242 |
 | Minimum required coverage | 90% |
 | Ruff linting | Passed |
 | Ruff formatting | Passed |

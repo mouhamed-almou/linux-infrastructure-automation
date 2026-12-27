@@ -6,6 +6,17 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Local directory backup and restore automation.
+- Compressed TAR.GZ archive creation.
+- UTC timestamp-based archive naming.
+- SHA-256 checksum generation and verification.
+- Controlled restoration into new directories.
+- Archive member validation and extraction filtering.
+- Configurable backup retention with default dry-run behavior.
+- JSON-compatible backup operation reports.
+- 78 automated backup and restore tests.
+- Backup and restore technical documentation.
+
 - Read-only Linux security configuration checks.
 - Effective global SSH authentication settings.
 - UFW runtime status and default firewall policy reporting.
