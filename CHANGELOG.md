@@ -6,6 +6,16 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Read-only Linux security configuration checks.
+- Effective global SSH authentication settings.
+- UFW runtime status and default firewall policy reporting.
+- Fail2ban server availability and SSH jail statistics.
+- Aggregated JSON-compatible security reports.
+- Noninteractive administrative command execution.
+- Permission, timeout and malformed output handling.
+- 74 automated security monitoring tests.
+- Security configuration checks technical documentation.
+
 - Read-only systemd service monitoring.
 - Service property collection through systemctl show.
 - Explicit service name validation.
