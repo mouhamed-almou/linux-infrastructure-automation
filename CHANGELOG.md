@@ -4,7 +4,12 @@ All notable changes to this project will be documented here.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
 ### Added
+
+- MIT license and project metadata.
+- Project homepage, repository and documentation links.
 
 - GitHub Actions continuous integration workflow.
 - Automated checks for pushes and pull requests targeting main.
