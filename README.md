@@ -3,6 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+[![CI](https://github.com/mouhamed-almou/linux-infrastructure-automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mouhamed-almou/linux-infrastructure-automation/actions/workflows/ci.yml)
 ![Local Tests](https://img.shields.io/badge/Local%20Tests-1153%20Passed-brightgreen)
 ![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
 
@@ -142,6 +143,7 @@ flowchart TD
 - [Security Configuration Checks](docs/security-checks.md)
 - [Backup and Restore Automation](docs/backup-restore.md)
 - [Advanced Log Analysis](docs/log-analysis.md)
+- [Continuous Integration](docs/continuous-integration.md)
 - [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
@@ -157,7 +159,7 @@ flowchart TD
 | Pytest | Automated testing |
 | Pytest-cov | Test coverage |
 | Ruff | Linting and formatting |
-| GitHub Actions | Planned continuous integration |
+| GitHub Actions | Automated continuous integration |
 
 ## Development Roadmap
 
@@ -201,9 +203,10 @@ flowchart TD
 - [x] SSH authentication event statistics
 - [x] Log analysis test suite
 
+- [x] GitHub Actions CI
+
 ### Planned
 
-- [ ] GitHub Actions CI
 - [ ] Release v1.0.0
 
 ## Project Structure
@@ -212,6 +215,7 @@ flowchart TD
 linux-infrastructure-automation/
 ├── .github/
 │   └── workflows/
+│       └── ci.yml
 ├── config/
 │   └── monitoring.yaml
 ├── docs/
@@ -222,6 +226,7 @@ linux-infrastructure-automation/
 │   ├── swap-activity.md
 │   ├── thresholds.md
 │   ├── backup-restore.md
+│   ├── continuous-integration.md
 │   ├── log-analysis.md
 │   ├── security-checks.md
 │   ├── service-monitoring.md
@@ -625,7 +630,25 @@ Validation environment
 - VirtualBox virtual machine
 
 The badges and results above reflect the latest local validation.
-Automated continuous integration is planned.
+## Continuous Integration
+
+[GitHub Actions](https://github.com/mouhamed-almou/linux-infrastructure-automation/actions/workflows/ci.yml)
+automatically validates pushes to main and pull requests targeting main.
+
+| Configuration | Value |
+|---|---|
+| Runner | Ubuntu 26.04 |
+| Python matrix | 3.12, 3.13, 3.14 |
+| Dependency validation | pip check |
+| Linting and formatting | Ruff |
+| Automated testing | Pytest |
+| Minimum combined coverage | 90% |
+| Branch coverage | Enabled |
+
+The initial pull request workflow passed on all three Python versions.
+
+See the [continuous integration guide](docs/continuous-integration.md)
+for workflow configuration, quality checks and troubleshooting.
 
 ## Security and Privacy
 

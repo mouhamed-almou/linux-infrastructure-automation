@@ -6,6 +6,17 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- GitHub Actions continuous integration workflow.
+- Automated checks for pushes and pull requests targeting main.
+- Ubuntu 26.04 runner configuration.
+- Python 3.12, 3.13 and 3.14 compatibility matrix.
+- Automated dependency validation and Ruff checks.
+- Automated pytest execution with branch coverage.
+- Minimum combined coverage enforcement of 90%.
+- Read-only workflow permissions.
+- Dynamic CI status badge.
+- Continuous integration technical documentation.
+
 - Read-only Linux journal analysis.
 - Bounded journal collection through journalctl.
 - JSON journal entry parsing.
