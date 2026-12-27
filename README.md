@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
-![Local Tests](https://img.shields.io/badge/Local%20Tests-788%20Passed-brightgreen)
+![Local Tests](https://img.shields.io/badge/Local%20Tests-871%20Passed-brightgreen)
 ![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
 
 A Linux infrastructure automation toolkit designed to simplify
@@ -28,8 +28,11 @@ capacity monitoring are implemented and covered by automated tests.
 A unified JSON report combines these resources using validated
 YAML configuration and a UTC timestamp.
 
+Read-only systemd service monitoring provides structured
+service state inspection and execution error handling.
+
 The latest local validation completed successfully with
-788 passing tests and 100% statement and branch coverage.
+871 passing tests and 100% statement and branch coverage.
 
 ## Available Features
 
@@ -52,6 +55,8 @@ The latest local validation completed successfully with
 | Unified JSON monitoring report | Implemented |
 | Strict JSON serialization | Implemented |
 | UTC report timestamps | Implemented |
+| Systemd service monitoring | Implemented |
+| Service state classification | Implemented |
 | Automated unit tests | Implemented |
 
 ## Architecture
@@ -86,6 +91,10 @@ flowchart TD
     F --> Report
     Report --> Serializer[Strict JSON Serialization]
     J --> Report
+    A --> Systemd[systemd]
+    Systemd --> Systemctl[systemctl show]
+    Systemctl --> Services[Service Monitoring]
+    Services --> ServiceReport[Service Report]
 ```
 
 ## Technical Documentation
@@ -97,6 +106,7 @@ flowchart TD
 - [Disk Capacity Monitoring](docs/disk-monitoring.md)
 - [YAML Configuration](docs/yaml-configuration.md)
 - [Unified JSON Report](docs/unified-json-report.md)
+- [Systemd Service Monitoring](docs/service-monitoring.md)
 - [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
@@ -142,10 +152,11 @@ flowchart TD
 - [x] Unified JSON report
 - [x] Strict JSON serialization
 - [x] Unified report test suite
+- [x] Systemd service monitoring
+- [x] Service monitoring test suite
 
 ### Planned
 
-- [ ] Systemd service monitoring
 - [ ] SSH configuration checks
 - [ ] UFW and Fail2ban checks
 - [ ] Backup and restore automation
@@ -168,6 +179,7 @@ linux-infrastructure-automation/
 │   ├── swap-monitoring.md
 │   ├── swap-activity.md
 │   ├── thresholds.md
+│   ├── service-monitoring.md
 │   ├── unified-json-report.md
 │   └── yaml-configuration.md
 ├── scripts/
@@ -176,6 +188,7 @@ linux-infrastructure-automation/
 │       ├── __init__.py
 │       ├── config.py
 │       ├── report.py
+│       ├── services.py
 │       ├── cpu.py
 │       ├── disk.py
 │       ├── memory.py
@@ -186,6 +199,7 @@ linux-infrastructure-automation/
 ├── tests/
 │   ├── test_config.py
 │   ├── test_report.py
+│   ├── test_services.py
 │   ├── test_cpu.py
 │   ├── test_disk.py
 │   ├── test_memory.py
@@ -250,6 +264,29 @@ ruff format --check src tests
 ```
 
 ## Usage
+
+### Systemd Service Monitoring
+
+Inspect the state of a Linux service without modifying it.
+
+```bash
+python - <<'PYTHON'
+import json
+
+from linux_monitor.services import get_service_report
+
+report = get_service_report("ssh.service")
+print(json.dumps(report, indent=4, allow_nan=False))
+PYTHON
+```
+
+Supported monitoring statuses include ACTIVE, INACTIVE, FAILED,
+NOT_FOUND, MASKED and UNKNOWN.
+
+This feature requires a running systemd service manager and systemctl.
+
+See the [service monitoring guide](docs/service-monitoring.md)
+for supported inputs, state classification and error handling.
 
 ### Unified JSON Report
 
@@ -422,14 +459,15 @@ python -m pytest --cov=linux_monitor \
 | Shared units | 81 | Passed |
 | YAML configuration | 132 | Passed |
 | Unified JSON report | 39 | Passed |
-| **Total** | **788** | **Passed** |
+| Systemd service monitoring | 83 | Passed |
+| **Total** | **871** | **Passed** |
 
 | Quality metric | Result |
 |---|---:|
 | Statement coverage | 100% |
 | Branch coverage | 100% |
-| Statements covered | 359/359 |
-| Branches covered | 118/118 |
+| Statements covered | 413/413 |
+| Branches covered | 146/146 |
 | Minimum required coverage | 90% |
 | Ruff linting | Passed |
 | Ruff formatting | Passed |

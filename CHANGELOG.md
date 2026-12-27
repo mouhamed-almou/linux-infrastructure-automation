@@ -6,6 +6,15 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Read-only systemd service monitoring.
+- Service property collection through systemctl show.
+- Explicit service name validation.
+- Subprocess timeout and execution error handling.
+- Active, inactive, failed, missing and masked service detection.
+- JSON-compatible service reports.
+- 83 automated service monitoring tests.
+- Systemd service monitoring technical documentation.
+
 - Unified JSON monitoring report for CPU, memory, swap and disks.
 - Timezone-aware UTC timestamps in ISO 8601 format.
 - Integration with validated YAML monitoring thresholds.
