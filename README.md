@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
-![Local Tests](https://img.shields.io/badge/Local%20Tests-871%20Passed-brightgreen)
+![Local Tests](https://img.shields.io/badge/Local%20Tests-945%20Passed-brightgreen)
 ![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
 
 A Linux infrastructure automation toolkit designed to simplify
@@ -31,8 +31,11 @@ YAML configuration and a UTC timestamp.
 Read-only systemd service monitoring provides structured
 service state inspection and execution error handling.
 
+Read-only security checks cover SSH authentication settings,
+UFW default firewall policies and Fail2ban SSH jail statistics.
+
 The latest local validation completed successfully with
-871 passing tests and 100% statement and branch coverage.
+945 passing tests and 100% statement and branch coverage.
 
 ## Available Features
 
@@ -57,6 +60,10 @@ The latest local validation completed successfully with
 | UTC report timestamps | Implemented |
 | Systemd service monitoring | Implemented |
 | Service state classification | Implemented |
+| SSH configuration checks | Implemented |
+| UFW firewall monitoring | Implemented |
+| Fail2ban SSH jail monitoring | Implemented |
+| Aggregated security reports | Implemented |
 | Automated unit tests | Implemented |
 
 ## Architecture
@@ -95,6 +102,9 @@ flowchart TD
     Systemd --> Systemctl[systemctl show]
     Systemctl --> Services[Service Monitoring]
     Services --> ServiceReport[Service Report]
+    ServiceReport --> Security[Security Checks]
+    AdminTools[SSH UFW Fail2ban] --> Security
+    Security --> SecurityReport[Security Report]
 ```
 
 ## Technical Documentation
@@ -107,6 +117,7 @@ flowchart TD
 - [YAML Configuration](docs/yaml-configuration.md)
 - [Unified JSON Report](docs/unified-json-report.md)
 - [Systemd Service Monitoring](docs/service-monitoring.md)
+- [Security Configuration Checks](docs/security-checks.md)
 - [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
@@ -154,11 +165,12 @@ flowchart TD
 - [x] Unified report test suite
 - [x] Systemd service monitoring
 - [x] Service monitoring test suite
+- [x] SSH configuration checks
+- [x] UFW and Fail2ban checks
+- [x] Security monitoring test suite
 
 ### Planned
 
-- [ ] SSH configuration checks
-- [ ] UFW and Fail2ban checks
 - [ ] Backup and restore automation
 - [ ] System log analysis
 - [ ] GitHub Actions CI
@@ -179,6 +191,7 @@ linux-infrastructure-automation/
 │   ├── swap-monitoring.md
 │   ├── swap-activity.md
 │   ├── thresholds.md
+│   ├── security-checks.md
 │   ├── service-monitoring.md
 │   ├── unified-json-report.md
 │   └── yaml-configuration.md
@@ -188,6 +201,7 @@ linux-infrastructure-automation/
 │       ├── __init__.py
 │       ├── config.py
 │       ├── report.py
+│       ├── security.py
 │       ├── services.py
 │       ├── cpu.py
 │       ├── disk.py
@@ -199,6 +213,7 @@ linux-infrastructure-automation/
 ├── tests/
 │   ├── test_config.py
 │   ├── test_report.py
+│   ├── test_security.py
 │   ├── test_services.py
 │   ├── test_cpu.py
 │   ├── test_disk.py
@@ -264,6 +279,32 @@ ruff format --check src tests
 ```
 
 ## Usage
+
+### Security Configuration Checks
+
+Inspect SSH authentication settings, UFW default policies and
+Fail2ban SSH jail statistics.
+
+The administrative checks require appropriate sudo authorization.
+
+```bash
+sudo -v
+
+python - <<'PYTHON'
+import json
+
+from linux_monitor.security import get_security_report
+
+report = get_security_report()
+print(json.dumps(report, indent=4, allow_nan=False))
+PYTHON
+```
+
+The module performs read-only checks and preserves existing
+security configuration.
+
+See the [security checks guide](docs/security-checks.md)
+for administrative requirements, supported settings and limitations.
 
 ### Systemd Service Monitoring
 
@@ -460,14 +501,15 @@ python -m pytest --cov=linux_monitor \
 | YAML configuration | 132 | Passed |
 | Unified JSON report | 39 | Passed |
 | Systemd service monitoring | 83 | Passed |
-| **Total** | **871** | **Passed** |
+| Security configuration checks | 74 | Passed |
+| **Total** | **945** | **Passed** |
 
 | Quality metric | Result |
 |---|---:|
 | Statement coverage | 100% |
 | Branch coverage | 100% |
-| Statements covered | 413/413 |
-| Branches covered | 146/146 |
+| Statements covered | 514/514 |
+| Branches covered | 190/190 |
 | Minimum required coverage | 90% |
 | Ruff linting | Passed |
 | Ruff formatting | Passed |
