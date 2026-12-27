@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
-![Local Tests](https://img.shields.io/badge/Local%20Tests-1023%20Passed-brightgreen)
+![Local Tests](https://img.shields.io/badge/Local%20Tests-1153%20Passed-brightgreen)
 ![Local Coverage](https://img.shields.io/badge/Local%20Coverage-100%25-brightgreen)
 
 A Linux infrastructure automation toolkit designed to simplify
@@ -37,8 +37,11 @@ UFW default firewall policies and Fail2ban SSH jail statistics.
 Local backup automation supports compressed archives, SHA-256
 integrity verification, controlled restoration and retention policies.
 
+Linux journal analysis provides severity classification, service
+statistics and aggregated SSH authentication event counters.
+
 The latest local validation completed successfully with
-1023 passing tests and 100% statement and branch coverage.
+1153 passing tests and 100% statement and branch coverage.
 
 ## Available Features
 
@@ -71,6 +74,10 @@ The latest local validation completed successfully with
 | SHA-256 integrity verification | Implemented |
 | Controlled backup restoration | Implemented |
 | Backup retention and dry-run mode | Implemented |
+| Linux journal analysis | Implemented |
+| Log severity classification and filtering | Implemented |
+| Service event statistics | Implemented |
+| SSH authentication event analysis | Implemented |
 | Automated unit tests | Implemented |
 
 ## Architecture
@@ -117,6 +124,9 @@ flowchart TD
     Archive --> Integrity[SHA-256 Verification]
     Integrity --> Restore[Controlled Restore]
     Archive --> Retention[Retention Policy]
+    A --> Journal[Linux Journal]
+    Journal --> LogAnalysis[Log Analysis]
+    LogAnalysis --> LogReport[Aggregated Log Report]
 ```
 
 ## Technical Documentation
@@ -131,6 +141,7 @@ flowchart TD
 - [Systemd Service Monitoring](docs/service-monitoring.md)
 - [Security Configuration Checks](docs/security-checks.md)
 - [Backup and Restore Automation](docs/backup-restore.md)
+- [Advanced Log Analysis](docs/log-analysis.md)
 - [Shared Thresholds](docs/thresholds.md)
 
 ## Technology Stack
@@ -185,10 +196,13 @@ flowchart TD
 - [x] SHA-256 backup integrity verification
 - [x] Backup retention policies
 - [x] Backup automation test suite
+- [x] System log analysis
+- [x] Journal severity filtering
+- [x] SSH authentication event statistics
+- [x] Log analysis test suite
 
 ### Planned
 
-- [ ] System log analysis
 - [ ] GitHub Actions CI
 - [ ] Release v1.0.0
 
@@ -208,6 +222,7 @@ linux-infrastructure-automation/
 │   ├── swap-activity.md
 │   ├── thresholds.md
 │   ├── backup-restore.md
+│   ├── log-analysis.md
 │   ├── security-checks.md
 │   ├── service-monitoring.md
 │   ├── unified-json-report.md
@@ -219,6 +234,7 @@ linux-infrastructure-automation/
 │       ├── config.py
 │       ├── report.py
 │       ├── backup.py
+│       ├── logs.py
 │       ├── security.py
 │       ├── services.py
 │       ├── cpu.py
@@ -232,6 +248,7 @@ linux-infrastructure-automation/
 │   ├── test_config.py
 │   ├── test_report.py
 │   ├── test_backup.py
+│   ├── test_logs.py
 │   ├── test_security.py
 │   ├── test_services.py
 │   ├── test_cpu.py
@@ -298,6 +315,38 @@ ruff format --check src tests
 ```
 
 ## Usage
+
+### Advanced Log Analysis
+
+Collect a bounded sample of accessible Linux journal events.
+
+```bash
+python - <<'PYTHON'
+import json
+
+from linux_monitor.logs import get_log_report
+
+report = get_log_report(limit=500)
+
+print(json.dumps(report, indent=4, allow_nan=False))
+PYTHON
+```
+
+Filter the collected sample by severity.
+
+```python
+from linux_monitor.logs import get_log_report
+
+warnings = get_log_report(limit=500, severity="WARNING")
+
+print(warnings["total_entries"])
+```
+
+The report provides severity counts, service statistics and
+aggregated SSH authentication counters.
+
+See the [log analysis guide](docs/log-analysis.md)
+for supported fields, filtering and operational limitations.
 
 ### Backup and Restore Automation
 
@@ -554,14 +603,15 @@ python -m pytest --cov=linux_monitor \
 | Systemd service monitoring | 83 | Passed |
 | Security configuration checks | 74 | Passed |
 | Backup and restore automation | 78 | Passed |
-| **Total** | **1023** | **Passed** |
+| Advanced log analysis | 130 | Passed |
+| **Total** | **1153** | **Passed** |
 
 | Quality metric | Result |
 |---|---:|
 | Statement coverage | 100% |
 | Branch coverage | 100% |
-| Statements covered | 642/642 |
-| Branches covered | 242/242 |
+| Statements covered | 745/745 |
+| Branches covered | 288/288 |
 | Minimum required coverage | 90% |
 | Ruff linting | Passed |
 | Ruff formatting | Passed |
