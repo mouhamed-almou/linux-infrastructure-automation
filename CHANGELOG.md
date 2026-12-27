@@ -6,6 +6,17 @@ All notable changes to this project will be documented here.
 
 ### Added
 
+- Read-only Linux journal analysis.
+- Bounded journal collection through journalctl.
+- JSON journal entry parsing.
+- Standard severity classification and filtering.
+- Service identifier fallback and event statistics.
+- Aggregated SSH authentication event counters.
+- Malformed journal record handling.
+- JSON-compatible log analysis reports.
+- 130 automated log analysis tests.
+- Advanced log analysis technical documentation.
+
 - Local directory backup and restore automation.
 - Compressed TAR.GZ archive creation.
 - UTC timestamp-based archive naming.
